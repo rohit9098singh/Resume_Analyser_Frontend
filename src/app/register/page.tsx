@@ -13,10 +13,8 @@ import {
 } from "lucide-react";
 import NextImage from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import toast from "react-hot-toast";
 
 interface RegisterForm {
 	firstName: string;
@@ -51,7 +49,6 @@ export default function RegisterPage() {
 	const [showPassword, setShowPassword] = useState(false);
 	const [isLoading, setIsLoading] = useState(false);
 	const { register: registerUser } = useAuth();
-	const router = useRouter();
 
 	const {
 		register,
@@ -75,10 +72,8 @@ export default function RegisterPage() {
 				role: data.role,
 			};
 			await registerUser(payload);
-			toast.success("Account created successfully!");
-			router.push("/dashboard");
-		} catch (error: any) {
-			toast.error(error.response?.data?.message || "Registration failed");
+		} catch {
+			// Error toast is handled in the auth mutation hook.
 		} finally {
 			setIsLoading(false);
 		}

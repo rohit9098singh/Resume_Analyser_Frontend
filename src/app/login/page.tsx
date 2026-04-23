@@ -4,10 +4,8 @@ import { useAuth } from "@/lib/auth-context";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import NextImage from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import toast from "react-hot-toast";
 
 interface LoginForm {
 	email: string;
@@ -18,7 +16,6 @@ export default function LoginPage() {
 	const [showPassword, setShowPassword] = useState(false);
 	const [isLoading, setIsLoading] = useState(false);
 	const { login } = useAuth();
-	const router = useRouter();
 
 	const {
 		register,
@@ -30,9 +27,9 @@ export default function LoginPage() {
 		setIsLoading(true);
 		try {
 			await login(data.email, data.password);
-			// Redirect is handled in useLogin hook's onSuccess callback
-		} catch (error: any) {
-			toast.error(error.response?.data?.message || "Login failed");
+		} catch {
+			// Error toast is handled in the auth mutation hook.
+		} finally {
 			setIsLoading(false);
 		}
 	};

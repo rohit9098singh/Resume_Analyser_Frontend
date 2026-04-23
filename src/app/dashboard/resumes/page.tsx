@@ -132,13 +132,17 @@ function ResumesContent() {
 							type="file"
 							accept=".pdf,.docx"
 							onChange={handleFileUpload}
+							disabled={uploadMutation.isPending}
 							className="hidden"
 							id="resume-upload"
 							aria-label="Upload resume file"
 						/>
 						<label
 							htmlFor="resume-upload"
-							className="btn-primary inline-flex items-center cursor-pointer">
+							aria-disabled={uploadMutation.isPending}
+							className={`btn-primary inline-flex items-center cursor-pointer ${
+								uploadMutation.isPending ? "pointer-events-none opacity-80" : ""
+							}`}>
 							{uploadMutation.isPending ? (
 								<Loader2
 									className="w-5 h-5 mr-2 animate-spin"
@@ -147,7 +151,7 @@ function ResumesContent() {
 							) : (
 								<Upload className="w-5 h-5 mr-2" aria-hidden="true" />
 							)}
-							Upload Resume
+							{uploadMutation.isPending ? "Uploading..." : "Upload Resume"}
 						</label>
 					</div>
 				</div>

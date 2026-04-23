@@ -8,6 +8,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
+const AUTH_TOKEN_EVENT = "auth-token-changed";
+let logoutInProgress = false;
+
 // Query keys for React Query
 export const authKeys = {
 	all: ["auth"] as const,
@@ -20,11 +23,20 @@ export function useAuthState() {
 	const [isInitialized, setIsInitialized] = useState(false);
 
 	useEffect(() => {
-		const storedToken = localStorage.getItem("token");
-		if (storedToken) {
-			setToken(storedToken);
-		}
+		const syncToken = () => {
+			setToken(localStorage.getItem("token"));
+		};
+
+		syncToken();
 		setIsInitialized(true);
+
+		window.addEventListener(AUTH_TOKEN_EVENT, syncToken);
+		window.addEventListener("storage", syncToken);
+
+		return () => {
+			window.removeEventListener(AUTH_TOKEN_EVENT, syncToken);
+			window.removeEventListener("storage", syncToken);
+		};
 	}, []);
 
 	const setAuthToken = (newToken: string | null) => {
@@ -33,6 +45,10 @@ export function useAuthState() {
 			localStorage.setItem("token", newToken);
 		} else {
 			localStorage.removeItem("token");
+		}
+
+		if (typeof window !== "undefined") {
+			window.dispatchEvent(new Event(AUTH_TOKEN_EVENT));
 		}
 	};
 
@@ -132,6 +148,12 @@ export function useLogout() {
 	const router = useRouter();
 
 	const logout = (showToast = true) => {
+		if (logoutInProgress) {
+			return;
+		}
+
+		logoutInProgress = true;
+
 		// Clear specific queries instead of clearing everything
 		queryClient.removeQueries({ queryKey: authKeys.profile() });
 		// Clear other non-auth queries to prevent stale data
@@ -144,6 +166,10 @@ export function useLogout() {
 		if (showToast) {
 			toast.success("Logged out successfully");
 		}
+
+		window.setTimeout(() => {
+			logoutInProgress = false;
+		}, 0);
 	};
 
 	return logout;
